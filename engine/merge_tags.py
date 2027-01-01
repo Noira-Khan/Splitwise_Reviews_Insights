@@ -1,6 +1,6 @@
 """Merge Claude chat replies into tagged.jsonl, validated against schema.json.
 
-  python merge_tags.py replies.txt items.jsonl tagged.jsonl
+  python merge_tags.py replies.txt items_raw.jsonl tagged.jsonl
 Items missing or invalid are written with needs_hand_review so nothing is silently dropped.
 """
 import json, sys
@@ -38,6 +38,6 @@ with open(out_p, "w", encoding="utf-8") as f:
         if r is None:
             r = {"id": it["id"], "needs_hand_review": True}
             bad += 1
-        r["prompt_version"] = "v2-chat"
+        r["prompt_version"] = "v3-chat"
         f.write(json.dumps(r, ensure_ascii=False) + "\n")
 print(f"{len(items) - bad} tagged, {bad} need hand review or a re-paste")

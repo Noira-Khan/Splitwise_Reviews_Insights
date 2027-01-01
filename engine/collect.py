@@ -1,14 +1,15 @@
-"""Collect permitted public text about sharing expenses. Writes items.jsonl.
+"""Collect permitted public text about sharing expenses.
 
-Sources: Reddit (official API), YouTube comments (official Data API),
-Play Store public reviews (google-play-scraper), blog URLs you list.
-No logged-in pages, no app access. Authors are never stored.
+Writes items_raw.jsonl after a wide whole-word pass, and copies that
+file to items.jsonl until filter_relevant.py keeps only AI-tagged
+shared-expense items.
 
-Environment variables:
-  REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET   (free: reddit.com/prefs/apps, type "script")
-  YOUTUBE_API_KEY                          (free: Google Cloud console, YouTube Data API v3)
-Run:  python collect.py            (all sources that have credentials)
-      python collect.py playstore  (only named sources: reddit youtube playstore blogs)
+Sources: Splitwise Play Store public reviews (google-play-scraper).
+No blogs, Reddit, or YouTube. No logged-in pages, no app access.
+Authors are never stored.
+
+Run:  python collect.py
+      python collect.py playstore
 """
 import hashlib
 import json
@@ -19,6 +20,7 @@ import time
 
 CFG = json.load(open("sources.json", encoding="utf-8"))
 KEYS = [k.lower() for k in CFG["keywords_any"]]
+
 
 URL = re.compile(r"https?://\S+|www\.\S+")
 EMAIL = re.compile(r"\S+@\S+\.\S+")
@@ -36,95 +38,59 @@ def scrub(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def keep(text):
+def keyword_hit(text, key):
+    """Match a keyword as a whole word or phrase. 'owe' must not match 'powered'."""
+    return re.search(r"(?<!\w)" + re.escape(key) + r"(?!\w)", text) is not None
+
+
+def keep(text, keys=None):
     t = text.lower()
-    return len(text) >= CFG["min_chars"] and any(k in t for k in KEYS)
+    use = keys if keys is not None else KEYS
+    return len(text) >= CFG["min_chars"] and any(keyword_hit(t, k) for k in use)
 
 
-def make(source_type, text, where, date=""):
+def make(source_type, text, where, date="", keys=None):
     text = scrub(text)[: CFG["max_chars"]]
-    if not keep(text):
+    if not keep(text, keys=keys):
         return None
     iid = hashlib.sha1((source_type + text[:80]).encode("utf-8")).hexdigest()[:12]
     return {"id": iid, "source_type": source_type, "text": text, "where": where, "date": str(date)}
-
-
-def reddit():
-    import praw
-    cid, sec = os.getenv("REDDIT_CLIENT_ID"), os.getenv("REDDIT_CLIENT_SECRET")
-    if not (cid and sec):
-        print("reddit: no credentials, skipped")
-        return []
-    r = praw.Reddit(client_id=cid, client_secret=sec, user_agent="expense-research/0.1 (student project)")
-    out = []
-    c = CFG["reddit"]
-    for sub in c["subreddits"]:
-        for q in c["queries"]:
-            try:
-                for post in r.subreddit(sub).search(q, limit=c["posts_per_query"], sort="relevance"):
-                    it = make("reddit", f"{post.title}. {post.selftext}", f"r/{sub}", post.created_utc)
-                    if it:
-                        out.append(it)
-                    post.comment_sort = "top"
-                    post.comments.replace_more(limit=0)
-                    for cm in list(post.comments)[: c["comments_per_post"]]:
-                        it = make("reddit", cm.body, f"r/{sub}", cm.created_utc)
-                        if it:
-                            out.append(it)
-            except Exception as e:
-                print(f"reddit {sub} / {q}: {e}")
-            time.sleep(1)
-    print("reddit items:", len(out))
-    return out
-
-
-def youtube():
-    import requests
-    key = os.getenv("YOUTUBE_API_KEY")
-    if not key:
-        print("youtube: no key, skipped")
-        return []
-    c = CFG["youtube"]
-    out = []
-    for q in c["queries"]:
-        s = requests.get("https://www.googleapis.com/youtube/v3/search", params={
-            "part": "snippet", "q": q, "type": "video", "maxResults": c["videos_per_query"], "regionCode": "IN", "key": key}).json()
-        for v in s.get("items", []):
-            vid = v["id"]["videoId"]
-            token, got = None, 0
-            while got < c["comments_per_video"]:
-                p = {"part": "snippet", "videoId": vid, "maxResults": 100, "textFormat": "plainText", "key": key}
-                if token:
-                    p["pageToken"] = token
-                resp = requests.get("https://www.googleapis.com/youtube/v3/commentThreads", params=p).json()
-                for th in resp.get("items", []):
-                    sn = th["snippet"]["topLevelComment"]["snippet"]
-                    it = make("youtube_comment", sn.get("textDisplay", ""), f"youtube:{vid}", sn.get("publishedAt", ""))
-                    got += 1
-                    if it:
-                        out.append(it)
-                token = resp.get("nextPageToken")
-                if not token:
-                    break
-    print("youtube items:", len(out))
-    return out
 
 
 def playstore():
     from google_play_scraper import reviews, Sort
     c = CFG["playstore"]
     out = []
+    cap = int(c.get("max_keep_per_app") or 0)
+    sorts = [("relevant", Sort.MOST_RELEVANT, int(c.get("relevant_per_app") or 0)),
+             ("newest", Sort.NEWEST, int(c.get("reviews_per_app") or 0))]
     for app in c["apps"]:
-        try:
-            res, _ = reviews(app["app_id"], lang=c["lang"], country=c["country"], sort=Sort.NEWEST, count=c["reviews_per_app"])
-        except Exception as e:
-            print("playstore", app["name"], e)
-            continue
-        for rv in res:
-            it = make("play_review", rv.get("content", ""), f"playstore:{app['name']}", rv.get("at", ""))
-            if it:
+        kept = []
+        seen = set()
+        fetched = 0
+        keys = None
+        for label, sort, count in sorts:
+            if count <= 0:
+                continue
+            try:
+                res, _ = reviews(app["app_id"], lang=c["lang"], country=c["country"], sort=sort, count=count)
+            except Exception as e:
+                print("playstore", app["name"], label, e)
+                continue
+            fetched += len(res)
+            for rv in res:
+                it = make("play_review", rv.get("content", ""), f"playstore:{app['name']}", rv.get("at", ""), keys=keys)
+                if not it or it["id"] in seen:
+                    continue
                 it["rating"] = rv.get("score")
-                out.append(it)
+                seen.add(it["id"])
+                kept.append(it)
+                if cap and len(kept) >= cap:
+                    break
+            if cap and len(kept) >= cap:
+                break
+        print(f"playstore {app['name']}: fetched {fetched}, kept {len(kept)}")
+        out.extend(kept)
     print("playstore items:", len(out))
     return out
 
@@ -135,7 +101,11 @@ def blogs():
     out = []
     for url in CFG["blogs"]["urls"]:
         try:
-            html = requests.get(url, timeout=20, headers={"User-Agent": "expense-research/0.1"}).text
+            resp = requests.get(url, timeout=20, headers={"User-Agent": "expense-research/0.1"})
+            if resp.status_code != 200:
+                print("blog", url, "HTTP", resp.status_code)
+                continue
+            html = resp.text
             soup = BeautifulSoup(html, "html.parser")
             for tag in soup(["script", "style", "nav", "footer", "header"]):
                 tag.decompose()
@@ -160,7 +130,7 @@ def blogs():
 def manual():
     """Public posts she copies by hand into manual_items.txt (no keys needed).
     One item per block, blocks separated by a line of three dashes. First line of a block:
-    reddit, youtube_comment, play_review or blog. The rest of the block is the pasted text.
+    play_review or blog. The rest of the block is the pasted text.
     Paste only public text; leave out names and handles."""
     out = []
     if not os.path.exists("manual_items.txt"):
@@ -168,7 +138,7 @@ def manual():
         return out
     for block in open("manual_items.txt", encoding="utf-8").read().split("\n---\n"):
         lines = block.strip().split("\n", 1)
-        if len(lines) < 2 or lines[0].strip() not in ("reddit", "youtube_comment", "play_review", "blog"):
+        if len(lines) < 2 or lines[0].strip() not in ("play_review", "blog"):
             continue
         it = make(lines[0].strip(), lines[1], "manual")
         if it:
@@ -177,10 +147,41 @@ def manual():
     return out
 
 
-FUNCS = {"reddit": reddit, "youtube": youtube, "playstore": playstore, "blogs": blogs, "manual": manual}
+def keep_golden_items(items):
+    """Keep the already labelled golden items in the raw set after a recollect."""
+    if not os.path.exists("golden_items.json"):
+        return items
+    have = {it["id"] for it in items}
+    previous = []
+    for path in ("items_raw.jsonl", "golden_items.json"):
+        if not os.path.exists(path):
+            continue
+        raw = open(path, encoding="utf-8").read().strip()
+        if not raw:
+            continue
+        if path.endswith(".json"):
+            previous.extend(json.loads(raw))
+        else:
+            previous.extend(json.loads(line) for line in raw.splitlines() if line.strip())
+    golden_ids = {g["id"] for g in json.load(open("golden_items.json", encoding="utf-8"))}
+    extra = []
+    seen = set(have)
+    for it in previous:
+        iid = it.get("id")
+        where = str(it.get("where") or "")
+        splitwise_item = where == "playstore:Splitwise"
+        if iid in golden_ids and iid not in seen and it.get("text") and splitwise_item:
+            extra.append(it)
+            seen.add(iid)
+    if extra:
+        print("kept previous golden items:", len(extra))
+    return items + extra
+
+
+FUNCS = {"playstore": playstore, "blogs": blogs, "manual": manual}
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or list(FUNCS)
+    wanted = sys.argv[1:] or ["playstore"]
     items = []
     for name in wanted:
         try:
@@ -192,8 +193,12 @@ if __name__ == "__main__":
         if it["id"] not in seen:
             seen.add(it["id"])
             uniq.append(it)
+    uniq = keep_golden_items(uniq)
+    payload = "".join(json.dumps(it, ensure_ascii=False) + "\n" for it in uniq)
+    with open("items_raw.jsonl", "w", encoding="utf-8") as f:
+        f.write(payload)
     with open("items.jsonl", "w", encoding="utf-8") as f:
-        for it in uniq:
-            f.write(json.dumps(it, ensure_ascii=False) + "\n")
+        f.write(payload)
     from collections import Counter
-    print("total unique items:", len(uniq), dict(Counter(i["source_type"] for i in uniq)))
+    print("raw unique items:", len(uniq), dict(Counter(i["source_type"] for i in uniq)))
+    print("wrote items_raw.jsonl and items.jsonl (wide pass; run filter_relevant.py after tagging)")

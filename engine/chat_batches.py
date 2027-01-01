@@ -1,10 +1,10 @@
 """No API key needed: prepare items for tagging by pasting them into a Claude chat.
 
-  python chat_batches.py items.jsonl        writes chat_batches/batch_01.txt, batch_02.txt ...
+  python chat_batches.py items_raw.jsonl    writes chat_batches/batch_01.txt, batch_02.txt ...
 
 For each file: open a NEW Claude chat, paste the whole file, send. Claude replies with JSON.
 Copy the reply (just the JSON) and append it to replies.txt, one reply after another, then run:
-  python merge_tags.py replies.txt items.jsonl tagged.jsonl
+  python merge_tags.py replies.txt items_raw.jsonl tagged.jsonl
 """
 import json, os, re, sys
 
@@ -13,7 +13,8 @@ SYSTEM = re.search(r'SYSTEM = """(.*?)"""', SRC, re.S).group(1)
 SCHEMA = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.json"), encoding="utf-8").read()
 N = 25
 
-items = [json.loads(l) for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
+src = sys.argv[1] if len(sys.argv) > 1 else "items_raw.jsonl"
+items = [json.loads(l) for l in open(src, encoding="utf-8") if l.strip()]
 os.makedirs("chat_batches", exist_ok=True)
 for k in range(0, len(items), N):
     part = [{"id": i["id"], "source_type": i["source_type"], "text": i["text"]} for i in items[k:k + N]]

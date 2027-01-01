@@ -11,10 +11,18 @@
         "required": [
           "id",
           "source_type",
+          "about_shared_expense",
           "group_type",
+          "group_size",
+          "amount_band",
           "journey_stage",
+          "why_added",
+          "expected_next",
           "settle_channel",
+          "after_settle_action",
           "role",
+          "pays_first_role",
+          "settles_last_role",
           "barriers",
           "trust_signal",
           "speed_signal",
@@ -37,6 +45,9 @@
               "blog"
             ]
           },
+          "about_shared_expense": {
+            "type": "boolean"
+          },
           "group_type": {
             "enum": [
               "trip",
@@ -45,6 +56,23 @@
               "colleagues",
               "family",
               "friends_other",
+              "unclear"
+            ]
+          },
+          "group_size": {
+            "enum": [
+              "2",
+              "3-4",
+              "5-8",
+              "9+",
+              "unclear"
+            ]
+          },
+          "amount_band": {
+            "enum": [
+              "small",
+              "medium",
+              "large",
               "unclear"
             ]
           },
@@ -57,12 +85,35 @@
               "none"
             ]
           },
+          "why_added": {
+            "enum": [
+              "keep_count",
+              "request_money",
+              "trip_end",
+              "unclear"
+            ]
+          },
+          "expected_next": {
+            "enum": [
+              "settle_soon",
+              "wait_for_trip_or_month_end",
+              "unclear"
+            ]
+          },
           "settle_channel": {
             "enum": [
               "in_app",
               "direct_upi",
               "cash",
               "not_settled",
+              "unclear"
+            ]
+          },
+          "after_settle_action": {
+            "enum": [
+              "marked_received",
+              "told_the_group",
+              "nothing",
               "unclear"
             ]
           },
@@ -73,6 +124,22 @@
               "both",
               "observer",
               "unclear"
+            ]
+          },
+          "pays_first_role": {
+            "enum": [
+              "self",
+              "someone_else",
+              "unclear",
+              "none"
+            ]
+          },
+          "settles_last_role": {
+            "enum": [
+              "self",
+              "someone_else",
+              "unclear",
+              "none"
             ]
           },
           "barriers": {
