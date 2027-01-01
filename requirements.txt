@@ -4,3 +4,4 @@ jsonschema>=4.0
 google-play-scraper>=1.2
 requests>=2.31
 beautifulsoup4>=4.12
+openpyxl>=3.1

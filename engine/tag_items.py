@@ -72,11 +72,22 @@ Rules:
 - Text may be English, Hindi or Hinglish. Tag it as written.
 Return one JSON object with a results array, one result per item, with the same id."""
 
-schema = json.load(open("schema.json"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+schema = json.load(open(os.path.join(HERE, "schema.json"), encoding="utf-8"))
 
 
 def api_key():
-    return os.getenv("GROQ_API_KEY", "").strip()
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        import streamlit as st
+        secret = st.secrets.get("GROQ_API_KEY", "")
+        if secret:
+            return str(secret).strip()
+    except Exception:
+        pass
+    return ""
 
 
 def groq_json(messages):

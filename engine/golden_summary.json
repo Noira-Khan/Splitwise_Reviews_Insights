@@ -1,0 +1,49 @@
+{
+  "n_labels": 20,
+  "note": "Agreement counts only. Hand labels stay in golden_labels.json and off GitHub.",
+  "relevance": "14/20",
+  "overall": "88/116",
+  "fields": {
+    "about_shared_expense": "14/20",
+    "group_type": "11/16",
+    "journey_stage": "6/16",
+    "settle_channel": "15/16",
+    "role": "16/16",
+    "barriers": "13/16",
+    "is_complaint": "13/16"
+  },
+  "rel_ok": 14,
+  "rel_n": 20,
+  "tot_ok": 88,
+  "tot_n": 116,
+  "field_pairs": {
+    "about_shared_expense": [
+      14,
+      20
+    ],
+    "group_type": [
+      11,
+      16
+    ],
+    "journey_stage": [
+      6,
+      16
+    ],
+    "settle_channel": [
+      15,
+      16
+    ],
+    "role": [
+      16,
+      16
+    ],
+    "barriers": [
+      13,
+      16
+    ],
+    "is_complaint": [
+      13,
+      16
+    ]
+  }
+}

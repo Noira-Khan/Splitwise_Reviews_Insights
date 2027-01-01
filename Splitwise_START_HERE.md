@@ -1,6 +1,5 @@
 # Splitwise Growth PM project: what you do, in order
 
-Updated Thu 24 Dec 2026, 10:09 PM IST. Groq API tagging is going on
 Product: Splitwise. North Star Metric: share of shared expenses fully settled within 7 days.
 Plan: finish discovery, 3 MVP tests, deck and submit by Sat 9 Jan 2027, 8:00 PM IST.
 Official deadline: Sun 10 Jan 2027, 3:59 PM IST.
@@ -26,12 +25,11 @@ Survey work is paused. The existing form and Google Sheets stay as they are: Sur
 
 - Product is Splitwise.
 - Collected: 400 Splitwise Play Store reviews. No blogs, Reddit, or YouTube.
-- Tagging is paused at 22 of 400. 378 still need Groq API tagging.
 - Golden set: 20 Splitwise reviews are ready to label. Hand labels are not done yet.
 - Survey stays paused. Do not use old PhonePe survey counts.
 
 ## Remaining tasks from now
-1. Finish Groq API tagging of the 400 Splitwise reviews. This is paused at 22 of 400. Needs GROQ_API_KEY.
+1. Finish Groq API tagging of the 400 Splitwise reviews.  Needs GROQ_API_KEY.
 2. Hand-label the 20 golden Splitwise reviews.
 3. After tagging and labels, compare the golden set and check 3 draft corrections. Keep engine/brief_question_tracker.md updated: each brief question stays Answered, Partial, or Not answered.
 4. Agree the working segment, host Streamlit, and book 3 MVP tests.
@@ -61,8 +59,7 @@ The GitHub repo already exists from earlier work. Local Splitwise files are not 
 4. Streamlit hosting in step 10 will use this same repository.
 
 ### Step 5. Tag the 400 reviews with the Groq API
-Thu 24 Dec night through Fri 25 Dec
-This step is still open. 22 of 400 Splitwise reviews are tagged. 378 remain. Tagging is paused.
+
 1. Keep GROQ_API_KEY set. Do not put the key in GitHub.
 2. Tagging uses prompt v7-splitwise and writes engine/tagged.jsonl.
 3. If Groq rate-limits, the run waits and continues. Do not start a second tagging job while one is already running.

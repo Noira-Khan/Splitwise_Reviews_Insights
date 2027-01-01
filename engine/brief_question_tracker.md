@@ -3,7 +3,7 @@
 Product: Splitwise.
 Updated: Fri 1 Jan 2027.
 Evidence now: 400 of 400 Splitwise Play Store reviews tagged with prompt v7-splitwise. 305 of those 400 are kept as about a shared expense. 95 are kept out as not about a shared expense. 0 reviews are untagged.
-Survey: paused. No survey counts.
+Survey: 43 responses, 39 eligible, 16 fully settled today, 23 not fully settled, 11 recorded in Splitwise. No survey count is the 7-day settlement rate.
 Golden labels: 20 items in `golden_labels.json`. Compare run on 1 Jan 2027 against the full tagged set. All 20 golden ids were present in `tagged.jsonl`.
 
 Golden agreement from a fresh `python golden.py compare` after tagging reached 400:
@@ -34,7 +34,7 @@ Refresh this file after tagging finishes, after golden compare, and after any la
 | 7 | What do people say to each other, outside the app, about money owed? | Not answered | `off_app_talk` is false on all 305 kept reviews. |
 | 8 | How do these patterns differ across group types, group size and amounts involved? | Partial | Kept group types: trip 49, flatmates 20, friends_other 16, couple 9, family 3, unclear 208. Colleagues: 0. Group size is known on 19 kept reviews. Amount band is known on 2. Golden agreement on `group_type` is 11/16. |
 | 9 | What unmet needs emerge consistently across conversations? | Partial | 237 of 305 kept reviews are tagged `tool_friction`. 45 kept reviews state an unmet need. The repeated need in this full corpus is adding expenses without a daily cap, wait, ad, or paywall. |
-| — | Public posts over-represent complaints, and quiet settlements leave no trace. | Partial | 256 of 305 kept reviews are tagged complaints. Quiet settlements are not visible in these reviews. Survey is paused. Golden agreement on `is_complaint` is 13/16. |
+| — | Public posts over-represent complaints, and quiet settlements leave no trace. | Partial | 256 of 305 kept reviews are tagged complaints. Quiet settlements are not visible in these reviews. Survey aggregates: 43 responses, 39 eligible. No survey count is the 7-day settlement rate. Golden agreement on `is_complaint` is 13/16. |
 
 ## Insights from the 400 tags
 
@@ -49,7 +49,7 @@ These insights use only the 400 tagged Splitwise reviews. They do not answer the
 7. Group type is named on 97 of 305 kept reviews. Trip is the most common named type, 49. Flatmates 20, friends_other 16, couple 9, family 3. 208 are unclear. Colleagues are not named on any kept review.
 8. 95 of 400 tagged reviews were kept out as not about a shared expense. Golden relevance agreement is 14/20. Two golden items the hand labels kept were dropped by the engine. Four golden items the hand labels dropped were kept by the engine.
 9. Quiet settlements leave no public trace. This corpus cannot show people who settled without writing a review.
-10. Do not mark any brief question Answered from these 400 tags. The public reviews still do not show 7-day settlement rates. Survey work is paused. The 3 draft corrections still need user review.
+10. Do not mark any brief question Answered from these 400 tags. The public reviews still do not show 7-day settlement rates. Survey aggregates are available; no survey count is the 7-day settlement rate. The 3 draft corrections still need user review.
 
 ## Counts behind this tracker
 
@@ -132,4 +132,4 @@ Or save the block as a one-off command by pasting it into `python`.
 
 ## Next refresh
 
-Tagging of the 400 reviews is complete. After you review the 3 draft corrections, decide whether any prompt rule needs a change. Do not mark a question Answered from these public reviews alone. Survey work is still paused.
+Tagging of the 400 reviews is complete. After you review the 3 draft corrections, decide whether any prompt rule needs a change. Do not mark a question Answered from these public reviews alone. Survey aggregates are on the discovery page; survey rows stay off GitHub.

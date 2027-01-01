@@ -3,7 +3,7 @@
 Status: local draft of discovery-engine slides only. Not a full 10-slide deck. No MVP slides. Not exported. Not hosted.
 Updated: Fri 1 Jan 2027.
 No fellow name on these slides.
-Every count below comes from the 1 Jan 2027 pipeline run. Survey work is paused, so no survey numbers are used.
+Every count below comes from the 1 Jan 2027 pipeline run. Survey aggregates: 43 responses, 39 eligible. No survey count is the 7-day settlement rate.
 
 ---
 
@@ -20,7 +20,7 @@ How it works:
 
 This run: 400 collected, 400 tagged, 305 kept, 95 kept out.
 
-Limits to keep on the slide: public sources only. Public posts over-represent complaints. Quiet settlements leave no public trace. Survey work is paused.
+Limits to keep on the slide: public sources only. Public posts over-represent complaints. Quiet settlements leave no public trace. Survey rows stay off GitHub.
 
 ---
 
@@ -110,12 +110,12 @@ The kit has no numeric pass mark. Lowest field on this run: `journey_stage` 6/16
 
 ---
 
-## Slide: These public findings cannot see quiet settlements, and survey work is still paused
+## Slide: These public findings cannot see quiet settlements; survey aggregates fill part of that gap
 
 - 256 of 305 kept reviews are complaints. Non-complaint cuts are in `findings.html`.
 - Speed is unknown on 302 of 305 kept reviews.
 - Off-app talk is 0.
-- Survey n is not available. Do not invent survey answers.
+- Survey: 43 responses, 39 eligible, 16 fully settled today, 23 not, 11 recorded in Splitwise. No survey count is the 7-day settlement rate.
 - Next user step: review the 3 draft corrections. Hosting and the MVP are later.
 
 Local files: `engine/findings.html`, `engine/golden_report.html`, `engine/evidence_log.md`, `engine/brief_question_tracker.md`.

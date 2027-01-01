@@ -19,7 +19,7 @@ Run
 5. `python golden.py compare` writes golden_report.html. Relevance is compared first, then the other fields.
 6. `python analyze.py` writes findings.html (the 9 brief questions, counts and shares, complaint split, group-type cuts, opportunity ranking). Keep `brief_question_tracker.md` updated after each tagging or analysis run.
 7. `python evidence_numbers.py` prints raw collected, AI-kept, tagged, complaint share, golden agreement including relevance, and survey n if responses.csv exists.
-8. Survey work is paused. If a later responses.csv exists: `python survey_analysis.py responses.csv` writes survey_report.html, then `python compare_public_survey.py` writes compare_public_survey.html. If responses.csv is missing, the compare script skips and does not invent survey data.
+8. Survey rows stay in the local Excel file and off GitHub. Public aggregates are in `survey_aggregates.json`. The old `survey_analysis.py` path still expects `responses.csv` and is not the source of the current aggregates. Do not invent survey data.
 
 Do step 2 before step 5 and before looking at tagged.jsonl, so the golden set stays a blind check.
 If the golden agreement is low on a field, edit the rule for that field in the SYSTEM prompt in tag_items.py, change PROMPT_VERSION, re-run steps 3 to 6, and note both runs in the Evidence Log.
