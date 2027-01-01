@@ -2,9 +2,9 @@
 
   python survey_analysis.py responses.csv   -> survey_report.html
 
-Name the form questions so each starts with its number: "Q1 ...", "Q2 ...", up to "Q12 ...".
+Name the form questions so each starts with its number: "Q1 ...", "Q2 ...", up to "Q9 ...".
 Export: Google Forms > Responses > Link to Sheets > File > Download > CSV.
-The report shows the 7-day settlement rate (the north-star metric) by group type, size, amount, payer role and channel,
+The report shows the 7-day settlement rate (the north-star metric) by group type and payer role,
 and the stated reasons for open balances. This is a quick-read of self-reported data, not a statistical study.
 """
 import html
@@ -46,33 +46,30 @@ def table(df, by, label):
 
 def main(path):
     df = pd.read_csv(path)
-    c = {n: col(df, n) for n in range(1, 13)}
+    c = {n: col(df, n) for n in range(1, 10)}
     df = df[df[c[1]].astype(str).str.lower().str.startswith("y")].copy()
-    status = df[c[6]].astype(str).str.lower()
-    took = df[c[7]].astype(str).str.lower()
-    df["settled"] = status.str.contains("fully")
+    stand = df[c[4]].astype(str).str.lower()
+    df["settled"] = stand.str.contains("fully settled")
     df["open"] = ~df["settled"]
-    df["fast"] = df["settled"] & (took.str.contains("same day") | took.str.contains("within 7"))
+    df["fast"] = stand.str.contains("same day") | stand.str.contains("within 7")
     out = ["<!doctype html><meta charset=utf-8><title>Survey report</title><style>body{font:16px/1.5 system-ui;max-width:980px;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}td,th{border:1px solid #bbb;padding:5px 8px;text-align:left}</style>"]
     out.append(f"<h1>Survey report</h1><p>{len(df)} eligible respondents (shared an expense in the last 3 months).</p>")
+    out.append("<p>Public posts cannot see quiet settlements. This survey fills that gap: it asks people who shared an expense, including those who paid and said little.</p>")
     out.append(f"<h2>North-star proxy</h2><p>Settled within 7 days: <b>{df['fast'].mean() * 100:.0f}%</b>. Fully settled at any time: {df['settled'].mean() * 100:.0f}%. Not fully settled today: {df['open'].mean() * 100:.0f}%.</p>")
     out.append("<p>Self-reported, one recent expense per person. Treat gaps under about 10 points with few respondents as noise.</p>")
-    for n, label in [(2, "Group type"), (3, "Group size and amount"), (4, "Who paid"), (5, "Where recorded")]:
-        for cc in cols(df, n):
-            out.append(table(df, cc, label + (" (" + str(cc)[:40] + ")" if n == 3 else "")))
+    for n, label in [(2, "Group type"), (3, "Who paid")]:
+        if c[n]:
+            out.append(table(df, c[n], label))
+    if c[5]:
+        out.append("<h2>How the money moved (all that apply)</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in multi(df[c[5]]).most_common()) + "</table>")
+    if c[6]:
+        out.append("<h2>Main reason a balance stayed open</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in Counter(df[c[6]].dropna()).most_common()) + "</table>")
+    if c[7]:
+        out.append("<h2>Trust in the balance</h2><table>" + "".join(f"<tr><td>{html.escape(str(k))}</td><td>{v}</td></tr>" for k, v in Counter(df[c[7]].dropna()).most_common()) + "</table>")
     if c[8]:
-        out.append("<h2>How the money moved (all that apply)</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in multi(df[c[8]]).most_common()) + "</table>")
+        out.append("<h2>What people said to the group</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in multi(df[c[8]]).most_common()) + "</table>")
     if c[9]:
-        out.append("<h2>Main reason a balance stayed open</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in Counter(df[c[9]].dropna()).most_common()) + "</table>")
-    t10 = cols(df, 10)
-    if t10:
-        out.append("<h2>Trust in the balance (1 to 5)</h2><table>" + "".join(f"<tr><td>{html.escape(str(k))}</td><td>{v}</td></tr>" for k, v in sorted(Counter(df[t10[0]].dropna()).items(), key=lambda kv: str(kv[0]))) + "</table>")
-        if len(t10) > 1:
-            out.append("<h2>What people check (all that apply)</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in multi(df[t10[1]]).most_common()) + "</table>")
-    if c[11]:
-        out.append("<h2>What people said to the group</h2><table>" + "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in multi(df[c[11]]).most_common()) + "</table>")
-    if c[12]:
-        out.append("<h2>What would make settling happen sooner (free text)</h2><ul>" + "".join(f"<li>{html.escape(str(v))}</li>" for v in df[c[12]].dropna()) + "</ul>")
+        out.append("<h2>What would make settling happen sooner (free text)</h2><ul>" + "".join(f"<li>{html.escape(str(v))}</li>" for v in df[c[9]].dropna()) + "</ul>")
     open("survey_report.html", "w", encoding="utf-8").write("\n".join(out))
     print("wrote survey_report.html")
 

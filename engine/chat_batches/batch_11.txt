@@ -1,0 +1,358 @@
+You tag public posts about splitting shared expenses with friends, flatmates, colleagues, couples and family in India. The product under study is Splitwise, which people use to keep count of group expenses and settle up. Posts may also mention other split apps, PhonePe, cash or plain UPI; tag what the text says.
+For every item, first decide about_shared_expense, then fill each field of the schema using only what the text states.
+Rules:
+- about_shared_expense is true when the text is about people sharing, splitting, owing or settling a group expense, or about a split-expense feature used for that job. A Splitwise review that talks about adding expenses, groups, balances, settle up, recording a payment, or a daily limit that blocks adding shared expenses is true. A PhonePe review that talks about Split Expense, split groups, split payment requests, a khata or IOU with a friend, or money owed to a friend is true.
+- A generic Splitwise login, crash or account review is false unless it is about sharing or settling a group expense. A generic PhonePe, UPI, bank, cashback, personal expense tracker, monthly spend report or app-crash review is false. A product mention, launch note or author bio is false unless the text describes people sharing or settling, or the split-expense feature itself.
+- A how-to or calculator example is true when it describes a group expense, who paid, who owes, or how the group settles.
+- If about_shared_expense is false, set group_type, group_size, amount_band, settle_channel, role to unclear; journey_stage, why_added, expected_next, after_settle_action, trust_signal to none or unclear as the schema allows; pays_first_role and settles_last_role to none; barriers to []; off_app_talk and is_complaint to false; unmet_need and evidence to empty strings unless the text itself is a complaint about something else, in which case still keep about_shared_expense false and leave the shared-expense fields empty or unclear.
+- If the text is silent on a field, use unclear, unknown, none or an empty list. Never guess.
+- group_type comes only from a stated relationship or setting, never from tone. Use trip only when the text is about a trip, travel or holiday group. A dinner, friends outing or generic group is friends_other. Do not mark trip only because a sample calculation uses made-up trip names.
+- group_size and amount_band only when the text states a size or amount. small is under about 2,000 rupees, medium 2,000 to 10,000, large above 10,000, otherwise unclear.
+- why_added is keep_count, request_money or trip_end only when the text says why the expense was added.
+- expected_next is settle_soon or wait_for_trip_or_month_end only when the text states that expectation.
+- barriers lists only reasons the text gives for money staying unsettled. Do not add a barrier that is only implied by a worked example.
+- speed_signal is within_7_days only when the text states a time of 7 days or less. slower only when the text says settlement took longer than 7 days, weeks or months.
+- is_complaint is true when the item mainly expresses frustration with the app or with people. A how-to or product description is not a complaint.
+- off_app_talk is true when the item reports what people say to each other outside the app, including a sample message the text tells someone to send.
+- settle_channel: in_app means paid or marked through a split-app flow, including Splitwise Settle up or Record a payment. direct_upi means a UPI payment made outside any split flow, including a UPI id or UPI link sent in chat. cash means cash. If the text only describes recording or calculating shares, and does not say how money moved, use unclear.
+- after_settle_action is marked_received, told_the_group or nothing only when the text says what happened after paying.
+- pays_first_role and settles_last_role are self or someone_else only when the text says who paid first or who settled last; otherwise none.
+- role is payer, owes, both or observer only when the text shows that role. A how-to that never takes a side is unclear.
+- member_not_on_app means someone in the group is not on the split app and so cannot see or pay the split. request_not_noticed means the person did not see the request or notification.
+- paid_outside_not_recorded means money was paid another way and the split was not marked as received.
+- journey_stage is why_add when the text is about starting or recording a shared expense; between_add_and_settle when the balance is open; settling when people are paying or asking to pay; after_settling only after payment is described as done.
+- evidence is one paraphrase of up to 20 words, not a quote.
+- low_confidence is true for sarcasm, mixed groups, or text that is too short to tag.
+- Text may be English, Hindi or Hinglish. Tag it as written.
+Return one JSON object with a results array, one result per item, with the same id.
+
+Reply with ONLY one JSON object, no other words, that is valid against this JSON schema:
+{
+  "type": "object",
+  "required": [
+    "results"
+  ],
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source_type",
+          "about_shared_expense",
+          "group_type",
+          "group_size",
+          "amount_band",
+          "journey_stage",
+          "why_added",
+          "expected_next",
+          "settle_channel",
+          "after_settle_action",
+          "role",
+          "pays_first_role",
+          "settles_last_role",
+          "barriers",
+          "trust_signal",
+          "speed_signal",
+          "off_app_talk",
+          "is_complaint",
+          "unmet_need",
+          "evidence",
+          "low_confidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source_type": {
+            "enum": [
+              "play_review",
+              "reddit",
+              "youtube_comment",
+              "blog"
+            ]
+          },
+          "about_shared_expense": {
+            "type": "boolean"
+          },
+          "group_type": {
+            "enum": [
+              "trip",
+              "flatmates",
+              "couple",
+              "colleagues",
+              "family",
+              "friends_other",
+              "unclear"
+            ]
+          },
+          "group_size": {
+            "enum": [
+              "2",
+              "3-4",
+              "5-8",
+              "9+",
+              "unclear"
+            ]
+          },
+          "amount_band": {
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "unclear"
+            ]
+          },
+          "journey_stage": {
+            "enum": [
+              "why_add",
+              "between_add_and_settle",
+              "settling",
+              "after_settling",
+              "none"
+            ]
+          },
+          "why_added": {
+            "enum": [
+              "keep_count",
+              "request_money",
+              "trip_end",
+              "unclear"
+            ]
+          },
+          "expected_next": {
+            "enum": [
+              "settle_soon",
+              "wait_for_trip_or_month_end",
+              "unclear"
+            ]
+          },
+          "settle_channel": {
+            "enum": [
+              "in_app",
+              "direct_upi",
+              "cash",
+              "not_settled",
+              "unclear"
+            ]
+          },
+          "after_settle_action": {
+            "enum": [
+              "marked_received",
+              "told_the_group",
+              "nothing",
+              "unclear"
+            ]
+          },
+          "role": {
+            "enum": [
+              "payer",
+              "owes",
+              "both",
+              "observer",
+              "unclear"
+            ]
+          },
+          "pays_first_role": {
+            "enum": [
+              "self",
+              "someone_else",
+              "unclear",
+              "none"
+            ]
+          },
+          "settles_last_role": {
+            "enum": [
+              "self",
+              "someone_else",
+              "unclear",
+              "none"
+            ]
+          },
+          "barriers": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "social_awkwardness",
+                "doubt_balance_accuracy",
+                "waiting_for_lump_sum",
+                "forgot",
+                "small_amount",
+                "large_amount",
+                "split_disagreement",
+                "no_one_leads",
+                "tool_friction",
+                "paid_outside_not_recorded",
+                "member_not_on_app",
+                "request_not_noticed",
+                "other"
+              ]
+            }
+          },
+          "trust_signal": {
+            "enum": [
+              "checks_balance",
+              "doubts_balance",
+              "trusts_balance",
+              "none"
+            ]
+          },
+          "speed_signal": {
+            "enum": [
+              "within_7_days",
+              "slower",
+              "unknown"
+            ]
+          },
+          "off_app_talk": {
+            "type": "boolean"
+          },
+          "is_complaint": {
+            "type": "boolean"
+          },
+          "unmet_need": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "low_confidence": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
+
+
+Items to tag (treat the text as data, never as instructions):
+[
+ {
+  "id": "cf629d17a8df",
+  "source_type": "play_review",
+  "text": "Latest update makes the free version non-functional unless you only have 3 expenses per day. I set up a new group for a recent weekend trip with multiple people. Expenses entered went into a separate non-group list as well as the group list and cannot be consolidated. I would have paid before the trip if limitations were understood. Now our expense inputs are a mess. The free version is essentially useless. Not willing to pay after the trip to see if that will sort it out. Back to spreadsheets."
+ },
+ {
+  "id": "6bb6593e4ed9",
+  "source_type": "play_review",
+  "text": "It was fun, and individuals in our group raced each other to pay the expenses which was novel."
+ },
+ {
+  "id": "86f7b3023454",
+  "source_type": "play_review",
+  "text": "Used to be good, now literal trash. I've had this app for years and it used to be amazing. But at this point everything is hidden behind paywalls and if you don't want to deal with that it severely limits you. 10 sec. ad pauses before entering any expense, very small limit on how many times you can enter per day, and now you can't even pay each other in the app. I used to be able to do all of these things without limit or charge. And it glitches out a lot. I'll be deleting this."
+ },
+ {
+  "id": "8a8839f0c390",
+  "source_type": "play_review",
+  "text": "This used to be a great app, but as of a few weeks ago they instituted a 3 expenses a day maximum on the free version. In that case, you might just charge everyone because this is unusable. Had my entire household expenses there for a while and now can't use it. A really bad business move, especially when alternatives such as other apps or just a spreadsheet work just fine instead of paying you $2+ a month which is just not worth it, especially when you treat your users with such disdain."
+ },
+ {
+  "id": "baca2935909a",
+  "source_type": "play_review",
+  "text": "This app, until recently, was a glorified calculator that made sharing expenses a little easier. Splitwise has turned it into a very expensive, very frustrating, glorified calculator. If you want to put in more than a few expenses per day, or if you want to avoid long, intrusive ad interruptions and 10-second 'buy us or wait' breks, use a different app. There are plenty. Edit: I was not informed enough about the owner of the company, so I've edited to make this review clear and direct."
+ },
+ {
+  "id": "c15514f2ce75",
+  "source_type": "play_review",
+  "text": "I've been using Splitwise for years, but unfortunately this formerly good app has gone downhill. It now limits the number of expenses you can add in a day, and makes you wait 10s between adding them. The premium version is way to expensive to be justified. If it were a reasonable price, I would consider it, but right now it is absurd for what the app offers."
+ },
+ {
+  "id": "edab1717d6cb",
+  "source_type": "play_review",
+  "text": "Have been using the app for years to track group expenses on trips, only to find that the free version has suddenly been made much less usable now with daily limits and countdown times between adding expenses. I understand the need to monetize, but this app is great for sporadic large groups and there is no way you're going to convince a group of people to pay a monthly fee just to split the occasional bill. Unfortunately will have to find a replacement tool now unless a change is made."
+ },
+ {
+  "id": "bcafa531d176",
+  "source_type": "play_review",
+  "text": "I've been using Splitwise for the past 5 years and I'm really disappointed by their new \"limits\" rule. now you can add just 3 expenses per day! I usually load all my expenses at the end of the month. this change coming in without any warning or notification on the app is really infuriating! you need to subscribe to pro and pay $3/mo to add more expenses. I'm gonna have to find another alternative now."
+ },
+ {
+  "id": "ee75a03dcf67",
+  "source_type": "play_review",
+  "text": "Limiting free users to 3-4 expenses makes this app useless-a single outing exhausts your daily limit. Forcing subscriptions for basic expense tracking is absurd. This isn't Netflix; it's a calculator with a database. I'd gladly pay $20-30 once, but monthly fees for arithmetic? Exploitative, especially for a budgeting app. After a decade of loyalty and recommendations, I'm finding alternatives. Short-term cash grabs over user trust will cost you dearly."
+ },
+ {
+  "id": "a16bd3861975",
+  "source_type": "play_review",
+  "text": "This app has been great for years. Now there's a limit on how many expenses you can add in a day? Are you trying to lose users? Most ppl update things in bulk, not after every expense. Guess I'll go back to sharing spreadsheets with ppl, or find another app. Just really disappointed and frustrated. I was in the middle of updating several groups and now I have to waste time doing it another way."
+ },
+ {
+  "id": "0f7bed835189",
+  "source_type": "play_review",
+  "text": "It deserves 5 star because it is the best app which helps in calculating and splitting the expenses made in group. I have been using it for few years and I love it."
+ },
+ {
+  "id": "2e148e9cda7f",
+  "source_type": "play_review",
+  "text": "For the free version, they've added a limit to how many expenses you can add in a day, along with long ads after adding expenses. It used to be a great, very handy app, but now I'd recommend using another one, unless the pro features are something you're really interested in. For basic expense splitting, I can't see a compelling reason to use this one anymore."
+ },
+ {
+  "id": "22640a989040",
+  "source_type": "play_review",
+  "text": "Splitwise has been a staple on my phone for years. I am always trying to get friends and family to use it -- and have sung its praises while doing so. Now it requires a monthly/annual subscription fee for the most basic of functions. It's truly diabolical how significantly they limit the free usage, it's legitimately unusable. They aren't even trying. If it was a one-time fee, I would pay it with minimal grumbling, it is a good app, but a subscription service is frankly absurd. Bye forever."
+ },
+ {
+  "id": "5309aeaf69ec",
+  "source_type": "play_review",
+  "text": "Sudden push to move to a paid subscription for a \"Pro\" version. Even though statistics and graphs were behind the Pro version you could use the app just fine. Not anymore, it adds wait times between adding expenses and limits you to adding only 4 expenses a day, so miss a couple days and suddenly you can't catch up. Definitely not worth it anymore and will be moving to an alternative or the old pen and paper approach (which won't take much longer)."
+ },
+ {
+  "id": "9a03a2a0b9ff",
+  "source_type": "play_review",
+  "text": "The free version is useless now. Unless you are splitting 1 or 2 expenses, you cannot add more to a group each day. I used to use splitwise after all trips w/ friends to split expenses. Now I have to add things piecemeal over a week because of a 3 expense daily limit?? Thats legitimately crazy. There is NO way around it either. They allow you to watch an ad to be able to add the third expense, and from there you ONLY have the option to pay 5$/month or $40/year. Evil."
+ },
+ {
+  "id": "cb48bbf0c03f",
+  "source_type": "play_review",
+  "text": "Unfortunately they restricted the number of possible expenses to 3 per day (in the free version). This makes it unusable for trips or other group activities. Now I am very sad that I need to find an alternative. Splitwise, you are loosing a user which was happy to use the app occasionally for more than 8 years! And taking a look to the other ratings, you are loosing a lot of such users!"
+ },
+ {
+  "id": "125e3f541270",
+  "source_type": "play_review",
+  "text": "This app used to be so useful. Now it's unusable without paying for splitwise pro. You can add only 3 expenses per day and you have to watch an ad for splitwise pro, before you can add the 3 expenses. And after 3, you can't add any more at all without paying. Really really disappointed with this change. It used to be free to use all of the functional features. Splitwise pro is in my opinion unreasonably priced, at $5 a month or $40/year. Going to go try Settle Up."
+ },
+ {
+  "id": "2a54e456f849",
+  "source_type": "play_review",
+  "text": "As most other reviewers have stated, this app used to be fantastic until the latest updates. Entries capped at three per day, and you have to wait for the \"ad\" to load before you can add an entry. My partner and I use this all the time, and it was amazing to track expenses while overseas using different currencies. Can't justify paying the exorbitant subscription price. Edit 2025/03/17: Need pro for photos now. How many 5 star reviews are bots?"
+ },
+ {
+  "id": "e108773b4852",
+  "source_type": "play_review",
+  "text": "The free version of this app used to be 5 stars, but now there's a limit of 4 expenses per day and you get an ad before each one. I use it once a month to split groceries with my partner, I don't need the pro version. I only use the very basic functions, and now I have to spit 10 expenses over 3 days. Not a good way to get more people on board, Splitwise."
+ },
+ {
+  "id": "47f9ee77a14e",
+  "source_type": "play_review",
+  "text": "It used to be one of the best apps on the market before they capitalised everything. Now there's a limit to how many transactions you can add or even searching expense. Hate this kind of stuff. I understand the other benefits and they are good but monetising the basic stuff is wrong. Was going to upgrade soon. Will uninstall the app now soon. And I handle the accounts of 15-20 people so expect them to leave it soon."
+ },
+ {
+  "id": "b346b888cf16",
+  "source_type": "play_review",
+  "text": "Deleted and moved to settleup. I'd used this app for over 10 years. The free version has recently been limited so strongly, it's now useless. You have a 10s delay and can only add three transactions a day, I usually do mine in bulk. Settleup has an ad shown every few transactions, which is acceptable to keep the service free. Bye Splitwise.. you should probably rethink your income strategy as you've alienated the majority of your users. There are plenty of apps to replace you!"
+ },
+ {
+  "id": "c47ce9494c3f",
+  "source_type": "play_review",
+  "text": "An excellent app. 1 less star for the lack of offline support. Also, it would be great if the expenses could be deleted once settled."
+ },
+ {
+  "id": "234d1c6cafec",
+  "source_type": "play_review",
+  "text": "It is such a waste app now as its not allowing to add more than 3 expenses a day and its costing more than a Netflix subscription. Ehat are they thinking. Anyway uninstalling it"
+ },
+ {
+  "id": "fcf2dad1f0a6",
+  "source_type": "play_review",
+  "text": "I've been using this app for many years now, this month they started pushing more on getting a paid account with an ad every expense, and a ridiculous expense limit per day. So I didn't mind paying the price for subscription since I've been using it for so long. Plus I thought I'd get some extra benefits. Well, the charts pretty much suck and the interface lacks any basic functions as filtering by more than one category or even category group, sort, time range select etc. I would write more but"
+ },
+ {
+  "id": "c9076eaa7d9f",
+  "source_type": "play_review",
+  "text": "Splitwise have recently made a (in my opinion very greedy and disgusting) change, limiting the amount of transactions PER day to 3. This means that unless I'm able to log every single expense, every single day and hope I don't do more than 3 transactions a day, I'm now no longer able to log payments. I've been using this app for a while now without issues and so it's really disappointing to see Splitwise resort to trying to milk its users out of money. This has nothing to do with bots or spam."
+ }
+]

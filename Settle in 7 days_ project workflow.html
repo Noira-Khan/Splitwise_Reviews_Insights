@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settle in 7 days: project workflow</title>
+<meta name="claude:search" content="A layered workflow for a product management project on settling shared expenses faster. Readers move from the core purpose to the stages, then open each stage for detail, a metric breakdown and a timeline.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6fa;--ink:#14213d;--card:#fff;--line:#c5cfdd;--blue:#0b5cad;--flag:#9a4d00;--flagbg:#fff1dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101826;--ink:#e8eef7;--card:#18233a;--line:#34425f;--blue:#7cbcff;--flag:#ffc27a;--flagbg:#33260f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101826;--ink:#e8eef7;--card:#18233a;--line:#34425f;--blue:#7cbcff;--flag:#ffc27a;--flagbg:#33260f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',sans-serif}
+main{max-width:760px;margin:auto;padding:32px 18px}
+h1,h2,summary b{font-family:'Bricolage Grotesque',sans-serif;line-height:1.15}
+h1{font-size:clamp(30px,7vw,46px);margin:0 0 10px}
+h2{font-size:24px;margin:40px 0 12px;color:var(--blue)}
+.flag{background:var(--flagbg);border-left:5px solid var(--flag);padding:12px 16px;margin:10px 0}
+.flag b{color:var(--flag)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:12px 16px}
+summary{cursor:pointer}summary b{font-size:19px}summary span{display:block}
+summary:focus-visible{outline:3px solid var(--blue)}
+.gate{border-top:1px dashed var(--line);padding-top:8px;font-weight:600}
+.chain{list-style:none;padding:0;counter-reset:c}
+.chain li{counter-increment:c;border-left:3px solid var(--blue);padding:0 0 12px 14px}
+.chain li::before{content:counter(c) ". ";font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+</style></head><body><main>
+<h1>Why is money still owed on day 8?</h1>
+<p>The project workflow, read from the top down. Check that each level makes sense before going to the next.</p>
+
+<h2>Level 0: the purpose</h2>
+<p><b>Close the loop between spending together and squaring up.</b> This holds up: the payer gets money back, and the group stops carrying an open question. Your job is to learn why the loop stays open and remove that cause.</p>
+<div class="flag"><b>Flag: the metric counts expenses, but people often settle a net balance.</b> If Asha pays ₹2,000 against ₹3,500 owed across five dinners, which dinners are settled? Define a rule first, such as oldest expense first.</div>
+<div class="flag"><b>Flag: “paid outside the app” is self-reported.</b> Faster marking could raise the number without money moving sooner or correctly. Track reversals and disputes.</div>
+<div class="flag"><b>Product: Splitwise.</b> You are the Growth PM for Splitwise. Discovery uses Splitwise Play Store reviews only. Survey work is paused while discovery comes first.</div>
+
+<h2>Level 1: six functions</h2>
+<p>Each one exists to answer a question. Open it for the detail and the check to pass before moving on.</p>
+
+<details open><summary><b>Discover</b><span>What could be keeping balances open? (Part 1)</span></summary>
+<ol class="chain">
+<li>Collect public Splitwise Play Store reviews you are permitted to use.</li>
+<li>Remove duplicates and off-topic items.</li>
+<li>Have Claude tag each item as structured data: group type, journey stage, barrier, payer or debtor, how it was settled, supporting quote.</li>
+<li>Group the barriers into themes and count them by segment.</li>
+<li>Hand-label about 20 items and compare. Log misses and corrections.</li>
+</ol>
+<p>Correct for bias: tag quick, trouble-free settlements separately and go looking for them. Treat complaint counts as signals, not as how common a problem is.</p>
+<p class="gate">Check: can every theme be traced to real quotes?</p></details>
+
+<details><summary><b>Size</b><span>Which step loses the most 7-day settlements? (Part 2)</span></summary>
+<p>An expense must pass every step, for every person who owes:</p>
+<ol class="chain"><li>Added soon, and correctly</li><li>Seen by the person who owes</li><li>Accepted as fair</li><li>Paid</li><li>Recorded as paid</li></ol>
+<p>The slowest person decides the result. As an illustration only: if three people each have an 80% chance of finishing in time, independently, the expense has about a 51% chance.</p>
+<p>Rank opportunities on how often the barrier appears, how much it delays settlement, and whether your constraints let you influence it.</p>
+<p class="gate">Check: does each step have a way to be measured by asking users?</p></details>
+
+<details><summary><b>Verify</b><span>Is it true for real people? (Part 3)</span></summary>
+<p>Interview 5 to 6 people from one segment, mixing quick and slow settlers and more than one group type. Ask about their last real expense, not what they would do. Add a short survey if you want numbers. Collect no names, UPI IDs or screenshots.</p>
+<p class="gate">Check: what did interviews contradict in your AI findings?</p></details>
+
+<details><summary><b>Define</b><span>What exactly are we solving, and for whom? (Part 4)</span></summary>
+<p>State the segment, moment, outcome, root cause, current workaround, user value and business case.</p>
+<p class="gate">Check: if the balance is visible and paying is easy, does your root cause still explain the delay?</p></details>
+
+<details><summary><b>Build and test</b><span>Can AI remove that cause? (Parts 5 and 6)</span></summary>
+<p>Deploy one narrow LLM workflow with a designed system prompt, structured output and handling for messy input. It moves no money and contacts no one. Test it with at least 3 users on a real task.</p>
+<p class="gate">Check: would a plain form do the job just as well? If so, rethink.</p></details>
+
+<details><summary><b>Prove</b><span>How will we know, and what could break? (Parts 7 and 8)</span></summary>
+<p>Set the 7-day rate as the goal, step-by-step conversion as leading indicators, and disputes, corrections and group friction as guardrails. Measure output accuracy against labelled examples. Pair each major risk with a mitigation.</p>
+<p class="gate">Check: could the number rise while users are worse off?</p></details>
+
+<h2>Plan from 24 December to 3 January</h2>
+<div class="scroll"><table>
+<tr><th>Dates</th><th>Work</th></tr>
+<tr><td>24–26 Dec</td><td>Finish tagging 400 Splitwise reviews. Hand-label 20 reviews. Check 3 draft corrections.</td></tr>
+<tr><td>27–28 Dec</td><td>Agree the working segment. Host Streamlit. Book 3 MVP tests. Survey stays paused.</td></tr>
+<tr><td>29–31 Dec</td><td>MVP tests T1, T2 and T3 at 7 PM.</td></tr>
+<tr><td>1–2 Jan</td><td>Check the deck, export NL_Splitwise PDF, open every evidence link privately.</td></tr>
+<tr><td>3 Jan</td><td>Submit by 8 PM. Official deadline stays 10 January, 3:59 PM IST.</td></tr>
+</table></div>
+</main></body></html>

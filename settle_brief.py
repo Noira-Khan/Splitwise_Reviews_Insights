@@ -12,13 +12,13 @@ Rules:
 - An EXPENSE is money spent for the group by one person. A PAYMENT is money one person gave another to settle (for example "Isha paid Rohan 2000 on UPI"). Keep them separate.
 - split.type is "equal" only if the text says split, shared, or for all/among people; "exact" if amounts per person are given; "shares" if ratios are given; otherwise "unknown" with a blocking flag.
 - "all of us" or "everyone" is a participant list only if the people are named or the group size is stated and fully named; otherwise flag unclear_participants as blocking.
-- The group splits expenses in PhonePe. If someone is said to be not on PhonePe, add a not_on_phonepe flag (non-blocking) asking the user how that person will see their share. If a payment is made by cash or by a UPI app other than the PhonePe split flow, or the notes say money was paid outside PhonePe, add a paid_outside_phonepe flag (non-blocking) reminding the user that the split may still show as open until it is marked as received. Do not state how PhonePe features work beyond this.
+- The group splits expenses in Splitwise. If someone is said to be not on Splitwise, add a not_on_splitwise flag (non-blocking) asking the user how that person will see their share. If a payment is made by cash or by a UPI app outside Splitwise, or the notes say money was paid outside Splitwise, add a paid_outside_splitwise flag (non-blocking) reminding the user that the split may still show as open until it is recorded as paid. Do not state how Splitwise features work beyond this.
 - Possible duplicates (same item mentioned twice) get a possible_duplicate flag, not silent removal.
 - Every flag has a short plain message and a question addressed to the user, never to the group.
 - Do not include UPI IDs, phone numbers or bank details in any field; replace with [removed].
 - Write confidence from 0 to 1 per expense.
 Return ONLY JSON of this shape:
-{"people":[string],"expenses":[{"id":"x1","description":string,"amount":number|null,"currency":"INR","paid_by":string|null,"participants":[string],"split":{"type":"equal"|"exact"|"shares"|"unknown","values":{"name":number}},"source_line":string,"confidence":number}],"payments":[{"from":string,"to":string,"amount":number|null,"channel":"upi"|"cash"|"other"|"unknown","source_line":string}],"flags":[{"kind":"missing_amount"|"approximate_amount"|"unclear_payer"|"unclear_participants"|"unclear_split"|"possible_duplicate"|"ambiguous_name"|"payment_or_expense"|"not_on_phonepe"|"paid_outside_phonepe"|"other","about":string,"message":string,"question":string,"blocking":boolean}]}"""
+{"people":[string],"expenses":[{"id":"x1","description":string,"amount":number|null,"currency":"INR","paid_by":string|null,"participants":[string],"split":{"type":"equal"|"exact"|"shares"|"unknown","values":{"name":number}},"source_line":string,"confidence":number}],"payments":[{"from":string,"to":string,"amount":number|null,"channel":"upi"|"cash"|"other"|"unknown","source_line":string}],"flags":[{"kind":"missing_amount"|"approximate_amount"|"unclear_payer"|"unclear_participants"|"unclear_split"|"possible_duplicate"|"ambiguous_name"|"payment_or_expense"|"not_on_splitwise"|"paid_outside_splitwise"|"other","about":string,"message":string,"question":string,"blocking":boolean}]}"""
 
 EXAMPLE = """Goa trip (made-up example)
 Rohan paid for the hotel, 18000 for all 4 of us (Rohan, Meera, Kabir, Isha)
@@ -27,18 +27,19 @@ Kabir got dinners on day 2 around 3.5k?? not everyone came
 Isha gave Rohan 2000 on upi
 scooter rental 900 Kabir"""
 
-MODEL = "claude-sonnet-5-5"
+MODEL = "openai/gpt-oss-20b"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 def api_key():
     try:
         import streamlit as st
-        key = st.secrets.get("ANTHROPIC_API_KEY", "")
+        key = st.secrets.get("GROQ_API_KEY", "")
         if key:
             return str(key)
     except Exception:
         pass
-    return os.getenv("ANTHROPIC_API_KEY", "")
+    return os.getenv("GROQ_API_KEY", "")
 
 
 def extract_json(text):
@@ -54,15 +55,20 @@ def ask_llm(prompt):
     key = api_key()
     if not key:
         raise RuntimeError("missing_key")
-    import anthropic
-    client = anthropic.Anthropic(api_key=key)
-    resp = client.messages.create(
-        model=MODEL,
-        max_tokens=3500,
-        temperature=0,
-        messages=[{"role": "user", "content": prompt}],
+    import requests
+    resp = requests.post(
+        GROQ_URL,
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        json={
+            "model": MODEL,
+            "temperature": 0.1,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        timeout=120,
     )
-    text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+    resp.raise_for_status()
+    text = resp.json()["choices"][0]["message"]["content"]
     return extract_json(text)
 
 

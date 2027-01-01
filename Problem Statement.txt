@@ -1,7 +1,7 @@
 
 
 
-You are a Product Manager on the Growth Team at the product you have chosen.
+You are a Product Manager on the Growth Team at Splitwise, the product chosen for this project.
 A group of friends comes back from a weekend trip. One person paid for the stay, another for the cab, a third for most of the dinners. Flatmates split rent, groceries and the internet bill. A few colleagues share the Friday lunch bill.
 
 Everyone in the group can see who owes what. The app has done its job of keeping count.
@@ -144,7 +144,7 @@ If you are using a background colour for the slides, please ensure the text is r
 When using colours, keep in mind the reader may be colour blind. So, choose colours carefully.
 Link supporting artefacts (eg. survey URLs etc) via a hyperlink. Please ensure the reader has access to the documents. If you do not provide access, this might lead to reduction in your scores.
 Maximum file size should be less than 40 MB
-Naming of the file should be e.g. NL_PhonePe
+Naming of the file should be e.g. NL_Splitwise
 Minimum font size: 14 for Google Slides or PPT (this has to be strictly adhered to) Minimum font size: 26 for Figma with frame of 1920*1080px (this has to be strictly adhered to)
 Minimum font size: 22 for Canva with frame of 1920*1080px (this has to be strictly adhered to)
 Submission Deadline: 10 January, 2027 3:59:00 PM IST (no submissions will be accepted after the deadline, even if it is by a few seconds!)
