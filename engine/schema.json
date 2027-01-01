@@ -3,11 +3,14 @@
   "required": [
     "results"
   ],
+  "additionalProperties": false,
   "properties": {
     "results": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "id",
           "source_type",
@@ -32,12 +35,12 @@
           "evidence",
           "low_confidence"
         ],
-        "additionalProperties": false,
         "properties": {
           "id": {
             "type": "string"
           },
           "source_type": {
+            "type": "string",
             "enum": [
               "play_review",
               "reddit",
@@ -49,6 +52,7 @@
             "type": "boolean"
           },
           "group_type": {
+            "type": "string",
             "enum": [
               "trip",
               "flatmates",
@@ -60,6 +64,7 @@
             ]
           },
           "group_size": {
+            "type": "string",
             "enum": [
               "2",
               "3-4",
@@ -69,6 +74,7 @@
             ]
           },
           "amount_band": {
+            "type": "string",
             "enum": [
               "small",
               "medium",
@@ -77,6 +83,7 @@
             ]
           },
           "journey_stage": {
+            "type": "string",
             "enum": [
               "why_add",
               "between_add_and_settle",
@@ -86,6 +93,7 @@
             ]
           },
           "why_added": {
+            "type": "string",
             "enum": [
               "keep_count",
               "request_money",
@@ -94,6 +102,7 @@
             ]
           },
           "expected_next": {
+            "type": "string",
             "enum": [
               "settle_soon",
               "wait_for_trip_or_month_end",
@@ -101,6 +110,7 @@
             ]
           },
           "settle_channel": {
+            "type": "string",
             "enum": [
               "in_app",
               "direct_upi",
@@ -110,6 +120,7 @@
             ]
           },
           "after_settle_action": {
+            "type": "string",
             "enum": [
               "marked_received",
               "told_the_group",
@@ -118,6 +129,7 @@
             ]
           },
           "role": {
+            "type": "string",
             "enum": [
               "payer",
               "owes",
@@ -127,6 +139,7 @@
             ]
           },
           "pays_first_role": {
+            "type": "string",
             "enum": [
               "self",
               "someone_else",
@@ -135,6 +148,7 @@
             ]
           },
           "settles_last_role": {
+            "type": "string",
             "enum": [
               "self",
               "someone_else",
@@ -145,6 +159,7 @@
           "barriers": {
             "type": "array",
             "items": {
+              "type": "string",
               "enum": [
                 "social_awkwardness",
                 "doubt_balance_accuracy",
@@ -160,9 +175,11 @@
                 "request_not_noticed",
                 "other"
               ]
-            }
+            },
+            "uniqueItems": true
           },
           "trust_signal": {
+            "type": "string",
             "enum": [
               "checks_balance",
               "doubts_balance",
@@ -171,6 +188,7 @@
             ]
           },
           "speed_signal": {
+            "type": "string",
             "enum": [
               "within_7_days",
               "slower",
@@ -191,6 +209,9 @@
           },
           "low_confidence": {
             "type": "boolean"
+          },
+          "prompt_version": {
+            "type": "string"
           }
         }
       }

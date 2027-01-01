@@ -1,7 +1,7 @@
-.env
-.env.*
+**/.env
+**/.env.*
 .cursor/
-.streamlit/secrets.toml
+**/.streamlit/secrets.toml
 __pycache__/
 *.pyc
 .venv/
@@ -9,6 +9,7 @@ venv/
 responses.csv
 signups.csv
 *.csv
+!engine/survey_answers_anonymous.csv
 *.xlsx
 Survey responses.xlsx
 golden_labels.json

@@ -19,6 +19,7 @@ from jsonschema import validate, ValidationError
 
 MODEL = "openai/gpt-oss-20b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+MODELS_URL = "https://api.groq.com/openai/v1/models"
 BATCH = 2
 PROMPT_VERSION = "v7-splitwise"
 CODEBOOK = (
@@ -88,6 +89,113 @@ def api_key():
     except Exception:
         pass
     return ""
+
+
+class GroqError(RuntimeError):
+    pass
+
+
+def check_model(key=None, model=None):
+    key = key or api_key()
+    if not key:
+        raise GroqError(
+            "GROQ_API_KEY is not configured. Add it to Streamlit secrets or the environment and restart the app."
+        )
+    model = model or MODEL
+    if "whisper" in model.lower():
+        raise GroqError(f"{model} is not a text tagging model. Configure an available Groq text model.")
+    try:
+        resp = requests.get(
+            MODELS_URL,
+            headers={"Authorization": f"Bearer {key}"},
+            timeout=(10, 30),
+        )
+    except requests.Timeout as e:
+        raise GroqError("Groq model check timed out. Check the connection and try again.") from e
+    except requests.RequestException as e:
+        raise GroqError("Could not reach Groq to check the model. Check the connection and try again.") from e
+    if resp.status_code in (401, 403):
+        raise GroqError("Groq rejected GROQ_API_KEY. Check the key in Streamlit secrets or the environment.")
+    if resp.status_code != 200:
+        raise GroqError(f"Could not check Groq model availability (HTTP {resp.status_code}). Try again later.")
+    try:
+        models = resp.json().get("data", [])
+    except (ValueError, AttributeError) as e:
+        raise GroqError("Groq returned an unreadable model list. Try again later.") from e
+    info = next((m for m in models if isinstance(m, dict) and m.get("id") == model), None)
+    if not info:
+        raise GroqError(f"Groq model {model} is not available for this API key.")
+    if info.get("active") is False:
+        raise GroqError(f"Groq model {model} is not active for this API key.")
+    inputs = info.get("input_modalities") or []
+    outputs = info.get("output_modalities") or []
+    if "text" not in inputs or "text" not in outputs:
+        raise GroqError(f"Groq model {model} is not an available text model.")
+    return info
+
+
+def _response_error(status, action):
+    if status in (401, 403):
+        return GroqError("Groq rejected GROQ_API_KEY. Check the key in Streamlit secrets or the environment.")
+    if status == 429:
+        return GroqError(f"Groq rate limit reached while {action}. Wait and retry, or use the local classifier.")
+    if status in (400, 404):
+        return GroqError(
+            f"Groq could not use model {MODEL} for {action} (HTTP {status}). Check that the model is available."
+        )
+    if status >= 500:
+        return GroqError(f"Groq is temporarily unavailable while {action} (HTTP {status}). Try again later.")
+    return GroqError(f"Groq request failed while {action} (HTTP {status}). Try again or use the local classifier.")
+
+
+def tag_preview(text, source, rid):
+    key = api_key()
+    if not key:
+        raise GroqError(
+            "GROQ_API_KEY is not configured. Add it to Streamlit secrets or the environment and restart the app."
+        )
+    check_model(key=key)
+    batch = [{"id": rid, "source_type": source, "text": text}]
+    prompt = "Tag these items. " + CODEBOOK + "\n\nItems:\n" + json.dumps(batch, ensure_ascii=False)
+    try:
+        resp = requests.post(
+            GROQ_URL,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json={
+                "model": MODEL,
+                "temperature": 0.1,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": SYSTEM},
+                    {"role": "user", "content": prompt},
+                ],
+            },
+            timeout=(15, 90),
+        )
+    except requests.Timeout as e:
+        raise GroqError("Groq timed out while tagging. Try again or use the local classifier.") from e
+    except requests.RequestException as e:
+        raise GroqError("Could not reach Groq. Check the connection and try again.") from e
+    if resp.status_code != 200:
+        raise _response_error(resp.status_code, "tagging")
+    try:
+        content = resp.json()["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError) as e:
+        raise GroqError("Groq returned an unreadable response. Retry or use the local classifier.") from e
+    if not isinstance(content, str):
+        raise GroqError("Groq returned an unreadable response. Retry or use the local classifier.")
+    start, end = content.find("{"), content.rfind("}")
+    if start < 0 or end < 0:
+        raise GroqError("Groq reply did not contain valid JSON. Retry or use the local classifier.")
+    try:
+        out = json.loads(content[start : end + 1])
+        validate(out, schema)
+    except (ValueError, ValidationError) as e:
+        raise GroqError("Groq returned tags that do not match the existing schema. Retry or use the local classifier.") from e
+    results = out.get("results") if isinstance(out, dict) else None
+    if not isinstance(results, list) or len(results) != 1 or results[0].get("id") != rid:
+        raise GroqError("Groq returned tags that do not match the existing schema. Retry or use the local classifier.")
+    return results[0]
 
 
 def groq_json(messages):
