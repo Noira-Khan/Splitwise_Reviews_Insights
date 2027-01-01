@@ -1,0 +1,330 @@
+{
+  "groups": {
+    "Group": {
+      "Friends": {
+        "n": 12,
+        "settled": 5,
+        "quick": 5,
+        "open": 7,
+        "awk": 2,
+        "trust": 9,
+        "quiet": 3,
+        "marked": 6,
+        "unmarked": 2
+      },
+      "Trip": {
+        "n": 10,
+        "settled": 6,
+        "quick": 5,
+        "open": 4,
+        "awk": 2,
+        "trust": 6,
+        "quiet": 3,
+        "marked": 6,
+        "unmarked": 3
+      },
+      "Flatmates": {
+        "n": 9,
+        "settled": 3,
+        "quick": 2,
+        "open": 6,
+        "awk": 3,
+        "trust": 5,
+        "quiet": 4,
+        "marked": 6,
+        "unmarked": 1
+      },
+      "Family": {
+        "n": 5,
+        "settled": 1,
+        "quick": 1,
+        "open": 4,
+        "awk": 1,
+        "trust": 2,
+        "quiet": 1,
+        "marked": 3,
+        "unmarked": 1
+      },
+      "Colleagues": {
+        "n": 2,
+        "settled": 1,
+        "quick": 1,
+        "open": 1,
+        "awk": 0,
+        "trust": 2,
+        "quiet": 0,
+        "marked": 2,
+        "unmarked": 0
+      },
+      "Couple": {
+        "n": 1,
+        "settled": 0,
+        "quick": 0,
+        "open": 1,
+        "awk": 0,
+        "trust": 1,
+        "quiet": 0,
+        "marked": 1,
+        "unmarked": 0
+      }
+    },
+    "People": {
+      "2": {
+        "n": 5,
+        "settled": 3,
+        "quick": 3,
+        "open": 2,
+        "awk": 1,
+        "trust": 2,
+        "quiet": 2,
+        "marked": 3,
+        "unmarked": 1
+      },
+      "3-4": {
+        "n": 23,
+        "settled": 9,
+        "quick": 7,
+        "open": 14,
+        "awk": 5,
+        "trust": 17,
+        "quiet": 7,
+        "marked": 15,
+        "unmarked": 2
+      },
+      "5-8": {
+        "n": 9,
+        "settled": 3,
+        "quick": 3,
+        "open": 6,
+        "awk": 2,
+        "trust": 6,
+        "quiet": 1,
+        "marked": 6,
+        "unmarked": 2
+      },
+      "9 or more": {
+        "n": 2,
+        "settled": 1,
+        "quick": 1,
+        "open": 1,
+        "awk": 0,
+        "trust": 0,
+        "quiet": 1,
+        "marked": 0,
+        "unmarked": 2
+      }
+    },
+    "Bill total": {
+      "Under 2,000 rupees": {
+        "n": 10,
+        "settled": 2,
+        "quick": 2,
+        "open": 8,
+        "awk": 4,
+        "trust": 6,
+        "quiet": 3,
+        "marked": 6,
+        "unmarked": 1
+      },
+      "2,000 to 10,000 rupees": {
+        "n": 18,
+        "settled": 7,
+        "quick": 5,
+        "open": 11,
+        "awk": 4,
+        "trust": 11,
+        "quiet": 4,
+        "marked": 14,
+        "unmarked": 3
+      },
+      "10,000 to 50,000 rupees": {
+        "n": 9,
+        "settled": 6,
+        "quick": 6,
+        "open": 3,
+        "awk": 0,
+        "trust": 6,
+        "quiet": 4,
+        "marked": 2,
+        "unmarked": 3
+      },
+      "Over 50,000 rupees": {
+        "n": 2,
+        "settled": 1,
+        "quick": 1,
+        "open": 1,
+        "awk": 0,
+        "trust": 2,
+        "quiet": 0,
+        "marked": 2,
+        "unmarked": 0
+      }
+    },
+    "Paid upfront": {
+      "I paid all": {
+        "n": 13,
+        "settled": 5,
+        "quick": 5,
+        "open": 8,
+        "awk": 4,
+        "trust": 8,
+        "quiet": 3,
+        "marked": 11,
+        "unmarked": 0
+      },
+      "I paid part": {
+        "n": 21,
+        "settled": 9,
+        "quick": 7,
+        "open": 12,
+        "awk": 3,
+        "trust": 14,
+        "quiet": 7,
+        "marked": 11,
+        "unmarked": 6
+      },
+      "Someone else paid": {
+        "n": 5,
+        "settled": 2,
+        "quick": 2,
+        "open": 3,
+        "awk": 1,
+        "trust": 3,
+        "quiet": 1,
+        "marked": 2,
+        "unmarked": 1
+      }
+    },
+    "Recorded in": {
+      "In Splitwise App": {
+        "n": 11,
+        "settled": 5,
+        "quick": 4,
+        "open": 6,
+        "awk": 1,
+        "trust": 7,
+        "quiet": 3,
+        "marked": 7,
+        "unmarked": 1
+      },
+      "Another app": {
+        "n": 11,
+        "settled": 4,
+        "quick": 3,
+        "open": 7,
+        "awk": 3,
+        "trust": 8,
+        "quiet": 3,
+        "marked": 8,
+        "unmarked": 3
+      },
+      "Notes or chat": {
+        "n": 12,
+        "settled": 4,
+        "quick": 4,
+        "open": 8,
+        "awk": 4,
+        "trust": 7,
+        "quiet": 3,
+        "marked": 6,
+        "unmarked": 1
+      },
+      "Not recorded": {
+        "n": 5,
+        "settled": 3,
+        "quick": 3,
+        "open": 2,
+        "awk": 0,
+        "trust": 3,
+        "quiet": 2,
+        "marked": 3,
+        "unmarked": 2
+      }
+    }
+  },
+  "all": {
+    "n": 39,
+    "settled": 16,
+    "quick": 14,
+    "open": 23,
+    "awk": 8,
+    "trust": 25,
+    "quiet": 11,
+    "marked": 24,
+    "unmarked": 7
+  },
+  "split": {
+    "n": 11,
+    "settled": 5,
+    "quick": 4,
+    "open": 6,
+    "awk": 1,
+    "trust": 7,
+    "quiet": 3,
+    "marked": 7,
+    "unmarked": 1
+  },
+  "partial": {
+    "n": 20,
+    "settled": 0,
+    "quick": 0,
+    "open": 20,
+    "awk": 7,
+    "trust": 10,
+    "quiet": 5,
+    "marked": 15,
+    "unmarked": 2
+  },
+  "unpaid": {
+    "n": 3,
+    "settled": 0,
+    "quick": 0,
+    "open": 3,
+    "awk": 1,
+    "trust": 3,
+    "quiet": 1,
+    "marked": 1,
+    "unmarked": 0
+  },
+  "open": {
+    "n": 23,
+    "settled": 0,
+    "quick": 0,
+    "open": 23,
+    "awk": 8,
+    "trust": 13,
+    "quiet": 6,
+    "marked": 16,
+    "unmarked": 2
+  },
+  "quick": {
+    "n": 14,
+    "settled": 14,
+    "quick": 14,
+    "open": 0,
+    "awk": 0,
+    "trust": 10,
+    "quiet": 5,
+    "marked": 7,
+    "unmarked": 4
+  },
+  "checks": {
+    "The split": 17,
+    "Amounts": 24,
+    "Who took part": 21,
+    "Nothing": 6
+  },
+  "talk": {
+    "Messaged": 14,
+    "Joked": 6,
+    "Said in person": 17,
+    "Nothing": 11
+  },
+  "settled_time": {
+    "1 to 4 weeks": 1,
+    "Over a month": 1,
+    "Same day": 10,
+    "Within 7 days": 4
+  },
+  "open_with_time": 8
+}
