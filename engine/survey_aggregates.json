@@ -1,0 +1,179 @@
+{
+  "source": "engine/Survey responses.xlsx",
+  "note": "Public aggregates only. Survey rows, timestamps, and free text stay off GitHub. No count here is the 7-day settlement rate.",
+  "responses": 43,
+  "eligible": 39,
+  "q1_no": 4,
+  "fully_settled": 16,
+  "not_fully_settled": 23,
+  "recorded_in_splitwise": 11,
+  "q7_same_day_or_within_7_days": 18,
+  "fully_settled_and_q7_same_day_or_within_7_days": 14,
+  "q7_blank": 15,
+  "tables": {
+    "q2_group_type": [
+      {
+        "answer": "Friends",
+        "n": 12
+      },
+      {
+        "answer": "Trip",
+        "n": 10
+      },
+      {
+        "answer": "Flatmates",
+        "n": 9
+      },
+      {
+        "answer": "Family",
+        "n": 5
+      },
+      {
+        "answer": "Colleagues",
+        "n": 2
+      },
+      {
+        "answer": "Couple",
+        "n": 1
+      }
+    ],
+    "q4_who_paid": [
+      {
+        "answer": "I paid part",
+        "n": 21
+      },
+      {
+        "answer": "I paid all",
+        "n": 13
+      },
+      {
+        "answer": "Someone else paid",
+        "n": 5
+      }
+    ],
+    "q5_where_recorded": [
+      {
+        "answer": "Notes or chat",
+        "n": 12
+      },
+      {
+        "answer": "Another app",
+        "n": 11
+      },
+      {
+        "answer": "In Splitwise App",
+        "n": 11
+      },
+      {
+        "answer": "Not recorded",
+        "n": 5
+      }
+    ],
+    "q6_where_it_stands": [
+      {
+        "answer": "Partly settled",
+        "n": 20
+      },
+      {
+        "answer": "Fully settled",
+        "n": 16
+      },
+      {
+        "answer": "Not settled",
+        "n": 3
+      }
+    ],
+    "q7_how_long": [
+      {
+        "answer": "(blank)",
+        "n": 15
+      },
+      {
+        "answer": "Same day",
+        "n": 10
+      },
+      {
+        "answer": "Within 7 days",
+        "n": 8
+      },
+      {
+        "answer": "Over a month",
+        "n": 4
+      },
+      {
+        "answer": "1 to 4 weeks",
+        "n": 2
+      }
+    ],
+    "q8_how_money_moved": [
+      {
+        "answer": "Paid on UPI outside the split and marked as received",
+        "n": 24
+      },
+      {
+        "answer": "Paid on UPI outside the split and not marked",
+        "n": 7
+      },
+      {
+        "answer": "(blank)",
+        "n": 5
+      },
+      {
+        "answer": "Cash",
+        "n": 3
+      },
+      {
+        "answer": "In App's split flow",
+        "n": 1
+      }
+    ],
+    "q9_reason_if_open": [
+      {
+        "answer": "(blank)",
+        "n": 13
+      },
+      {
+        "answer": "Other",
+        "n": 11
+      },
+      {
+        "answer": "Awkward to ask",
+        "n": 9
+      },
+      {
+        "answer": "Waiting for trip or month end",
+        "n": 4
+      },
+      {
+        "answer": "Unsure the balance is right",
+        "n": 1
+      },
+      {
+        "answer": "Small amount",
+        "n": 1
+      }
+    ],
+    "q11_what_they_said": [
+      {
+        "answer": "Said in person",
+        "n": 17
+      },
+      {
+        "answer": "Messaged",
+        "n": 14
+      },
+      {
+        "answer": "Nothing",
+        "n": 11
+      },
+      {
+        "answer": "Joked",
+        "n": 6
+      },
+      {
+        "answer": "(blank)",
+        "n": 3
+      }
+    ]
+  }
+}

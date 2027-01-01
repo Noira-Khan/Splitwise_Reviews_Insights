@@ -29,6 +29,20 @@ scooter rental 900 Kabir"""
 
 MODEL = "openai/gpt-oss-20b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+PII_PATTERNS = [
+    (re.compile(r"\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b", re.I), "[removed]"),
+    (re.compile(r"\b[\w.\-]{2,}@[a-zA-Z]{2,}\b"), "[removed]"),
+    (re.compile(r"(?:\+91[\s\-]?)?[6-9]\d{9}\b"), "[removed]"),
+    (re.compile(r"\b\d{10,18}\b"), "[removed]"),
+    (re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b"), "[removed]"),
+]
+
+
+def redact_pii(value):
+    text = "" if value is None else str(value)
+    for pattern, repl in PII_PATTERNS:
+        text = pattern.sub(repl, text)
+    return text
 
 
 def api_key():
@@ -51,11 +65,15 @@ def extract_json(text):
     return json.loads(text[start : end + 1])
 
 
-def ask_llm(prompt):
+def ask_llm(prompt, system=None):
     key = api_key()
     if not key:
         raise RuntimeError("missing_key")
     import requests
+    messages = []
+    if system:
+        messages.append({"role": "system", "content": system})
+    messages.append({"role": "user", "content": prompt})
     resp = requests.post(
         GROQ_URL,
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
@@ -63,7 +81,7 @@ def ask_llm(prompt):
             "model": MODEL,
             "temperature": 0.1,
             "response_format": {"type": "json_object"},
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
         },
         timeout=120,
     )
@@ -88,12 +106,12 @@ def clean(o):
         conf = e.get("confidence")
         out["expenses"].append({
             "id": str(e.get("id") or f"x{i+1}"),
-            "description": str(e.get("description") or "Expense"),
+            "description": redact_pii(e.get("description") or "Expense"),
             "amount": amount if isinstance(amount, (int, float)) and amount > 0 else None,
             "paid_by": e.get("paid_by").strip() if isinstance(e.get("paid_by"), str) and e.get("paid_by").strip() else None,
             "participants": [x.strip() for x in (e.get("participants") or []) if isinstance(x, str) and x.strip()],
             "split": {"type": split_type, "values": values},
-            "source_line": str(e.get("source_line") or ""),
+            "source_line": redact_pii(e.get("source_line") or ""),
             "confidence": max(0, min(1, conf)) if isinstance(conf, (int, float)) else 0.5,
         })
     for p in o.get("payments") or []:
@@ -104,15 +122,15 @@ def clean(o):
                 "to": p["to"].strip(),
                 "amount": amount if isinstance(amount, (int, float)) and amount > 0 else None,
                 "channel": str(p.get("channel") or "unknown"),
-                "source_line": str(p.get("source_line") or ""),
+                "source_line": redact_pii(p.get("source_line") or ""),
             })
     for f in o.get("flags") or []:
         if isinstance(f, dict):
             out["flags"].append({
                 "kind": str(f.get("kind") or "other"),
-                "about": str(f.get("about") or ""),
-                "message": str(f.get("message") or ""),
-                "question": str(f.get("question") or ""),
+                "about": redact_pii(f.get("about") or ""),
+                "message": redact_pii(f.get("message") or ""),
+                "question": redact_pii(f.get("question") or ""),
                 "blocking": bool(f.get("blocking")),
             })
     return out
@@ -237,8 +255,11 @@ def inr(paise):
 
 
 def parse_notes(raw, me, group_type, clarifications=""):
+    raw = redact_pii(raw)
+    me = redact_pii(me)
+    clarifications = redact_pii(clarifications)
     body = (
-        f"{SYSTEM_PARSE}\n<me>{me or 'unknown'}</me>\n<group_type>{group_type}</group_type>\n<notes>\n{raw}\n</notes>"
+        f"<me>{me or 'unknown'}</me>\n<group_type>{group_type}</group_type>\n<notes>\n{raw}\n</notes>"
     )
     if clarifications:
         body += (
@@ -249,22 +270,32 @@ def parse_notes(raw, me, group_type, clarifications=""):
     for attempt in range(2):
         prompt = body if attempt == 0 else body + f"\nYour previous reply was invalid: {last_err}. Return only valid JSON of the exact shape."
         try:
-            return clean(ask_llm(prompt))
+            return clean(ask_llm(prompt, system=SYSTEM_PARSE))
         except Exception as e:
             last_err = str(e)
     raise RuntimeError(last_err or "parse error")
 
 
+SYSTEM_DRAFT = """Write short messages that the named person will copy and send to friends about money owed.
+Rules: 2 to 3 sentences. State the rupee amount once. Mention that the sender can share the breakdown. Friendly and matter-of-fact, no guilt, no deadlines, no pressure, no emojis. Never include any UPI ID, phone number or bank detail. Do not claim money has been requested through any app.
+Return ONLY JSON: {"messages":[{"to":string,"text":string}]}"""
+
+
 def draft_messages(plan, me, group_type, tone):
+    me = redact_pii(me)
     owed = [p for p in plan if me and p["to"].lower() == me.lower()]
     if not me or not owed:
         return []
     lines = [{"to": p["from"], "amount_rupees": p["amt"] / 100} for p in owed]
-    prompt = f"""Write short messages that {me} will copy and send to friends in a {group_type} group about money owed.
-Style: {tone}.
-For each item below write one message from {me} to the person named in "to".
-Rules: 2 to 3 sentences. State the rupee amount once. Mention that {me} can share the breakdown. Friendly and matter-of-fact, no guilt, no deadlines, no pressure, no emojis. Never include any UPI ID, phone number or bank detail. Do not claim money has been requested through any app.
-Items: {json.dumps(lines)}
-Return ONLY JSON: {{"messages":[{{"to":string,"text":string}}]}}"""
-    data = ask_llm(prompt)
-    return [m for m in (data.get("messages") or []) if isinstance(m, dict) and isinstance(m.get("text"), str)]
+    prompt = (
+        f"Sender: {me}\nGroup type: {group_type}\nStyle: {tone}\n"
+        f"Items: {json.dumps(lines)}"
+    )
+    data = ask_llm(prompt, system=SYSTEM_DRAFT)
+    out = []
+    for m in data.get("messages") or []:
+        if isinstance(m, dict) and isinstance(m.get("text"), str):
+            row = dict(m)
+            row["text"] = redact_pii(row["text"])
+            out.append(row)
+    return out

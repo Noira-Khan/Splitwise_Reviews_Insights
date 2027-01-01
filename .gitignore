@@ -12,8 +12,5 @@ signups.csv
 *.xlsx
 Survey responses.xlsx
 golden_labels.json
-tagged.jsonl
 tagged.jsonl.bak*
 tagged_v3_chat.jsonl
-items_raw.jsonl
-engine/evidence_log.md
